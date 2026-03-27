@@ -1,3 +1,14 @@
 spring:
   application:
-    name: FoodDeliverySystem
+    name: jFoodDeliverySystem
+  datasource:
+    url: jdbc:postgresql://localhost:5432/food_delivery_db
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
