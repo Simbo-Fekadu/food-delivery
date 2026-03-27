@@ -16,6 +16,10 @@ public class Order {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
+    // Many Orders -> One Restaurant
+    @ManyToOne
+    @JoinColumn(name="restaurant_id")
+    private Restaurant restaurant;
     // Many-to-Many: Orders ↔ MenuItems
     @ManyToMany
     @JoinTable(

@@ -1,8 +1,6 @@
 package et.edu.aau.fooddeliverysystem.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 @Entity
 public class MenuItem {
@@ -11,6 +9,10 @@ public class MenuItem {
     private Long id;
     private String name;
     private double price;
+
+    @ManyToOne
+    @JoinColumn(name = "restaurant_id")
+    private Restaurant restaurant;
 
     public Long getId() {
         return this.id;
@@ -24,6 +26,10 @@ public class MenuItem {
         return this.price;
     }
 
+    public Restaurant getRestaurant() {
+        return this.restaurant;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -34,5 +40,9 @@ public class MenuItem {
 
     public void setPrice(double price) {
         this.price = price;
+    }
+
+    public void setRestaurant(Restaurant restaurant) {
+        this.restaurant = restaurant;
     }
 }
