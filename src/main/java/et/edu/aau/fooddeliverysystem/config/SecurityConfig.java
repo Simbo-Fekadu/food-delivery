@@ -37,10 +37,5 @@ public class SecurityConfig {
                 return new BCryptPasswordEncoder();
         }
 
-        @Bean
-        public org.springframework.security.core.userdetails.UserDetailsService userDetailsService() {
-                return customerUserDetailsService;
-        }
-
         // No explicit DaoAuthenticationProvider bean: Spring Boot will auto-configure an AuthenticationProvider
 }

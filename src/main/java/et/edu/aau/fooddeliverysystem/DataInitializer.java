@@ -31,13 +31,16 @@ public class DataInitializer {
 
         // Customer -- create demo user only if not present
         if (customerRepository.findByEmail("john@email.com").isEmpty()) {
-            Customer customer = new Customer();
-            customer.setName("John Doe");
-            customer.setEmail("john@email.com");
+            Customer newCustomer = new Customer();
+            newCustomer.setName("John Doe");
+            newCustomer.setEmail("john@email.com");
             // encode demo password using BCrypt for the sample user
-            customer.setPassword(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("123456"));
-            customerRepository.save(customer);
+            newCustomer.setPassword(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("123456"));
+            customerRepository.save(newCustomer);
         }
+
+        // fetch the customer we just ensured exists
+        Customer customer = customerRepository.findByEmail("john@email.com").orElseThrow();
 
         // Order
         Order order= new Order();
