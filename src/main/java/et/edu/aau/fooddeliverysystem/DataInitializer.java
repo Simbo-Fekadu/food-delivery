@@ -29,12 +29,15 @@ public class DataInitializer {
         address.setStreet("Airport road");
         address.setPhoneNumber("0911672112");
 
-        // Customer
-        Customer customer = new Customer();
-        customer.setName("John Doe");
-        customer.setEmail("john@email.com");
-        customer.setPassword("123456");
-        customerRepository.save(customer);
+        // Customer -- create demo user only if not present
+        if (customerRepository.findByEmail("john@email.com").isEmpty()) {
+            Customer customer = new Customer();
+            customer.setName("John Doe");
+            customer.setEmail("john@email.com");
+            // encode demo password using BCrypt for the sample user
+            customer.setPassword(new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("123456"));
+            customerRepository.save(customer);
+        }
 
         // Order
         Order order= new Order();
@@ -62,6 +65,4 @@ public class DataInitializer {
         item2.setPrice(2.0);
         item2.setRestaurant(restaurant);
         menuItemRepository.save(item2);
-
-
     }}
