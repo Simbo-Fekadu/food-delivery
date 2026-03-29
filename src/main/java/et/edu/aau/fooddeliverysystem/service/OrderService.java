@@ -1,78 +1,128 @@
 package et.edu.aau.fooddeliverysystem.service;
 
+import et.edu.aau.fooddeliverysystem.model.*;
+import et.edu.aau.fooddeliverysystem.repository.*;
 import et.edu.aau.fooddeliverysystem.dto.OrderRequestDTO;
-import et.edu.aau.fooddeliverysystem.model.Customer;
-import et.edu.aau.fooddeliverysystem.model.MenuItem;
-import et.edu.aau.fooddeliverysystem.model.Order;
-import et.edu.aau.fooddeliverysystem.repository.CustomerRepository;
-import et.edu.aau.fooddeliverysystem.repository.MenuItemRepository;
-import et.edu.aau.fooddeliverysystem.repository.OrderRepository;
-import org.springframework.stereotype.Service;
+import et.edu.aau.fooddeliverysystem.dto.OrderResponseDTO;
 
-import java.awt.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
 public class OrderService {
 
-    private final OrderRepository orderRepository;
-    private final CustomerRepository customerRepository;
-    private final MenuItemRepository menuItemRepository;
+    @Autowired
+    private OrderRepository orderRepository;
 
-    // Constructor Injection
-    public OrderService(OrderRepository orderRepository,
-                        CustomerRepository customerRepository,
-                        MenuItemRepository menuItemRepository) {
-        this.orderRepository = orderRepository;
-        this.customerRepository = customerRepository;
-        this.menuItemRepository = menuItemRepository;
-    }
+    @Autowired
+    private CustomerRepository customerRepository;
 
-    // ✅ PLACE ORDER
-    public Order placeOrder(OrderRequestDTO dto) {
+    @Autowired
+    private RestaurantRepository restaurantRepository;
 
-        // 1. Fetch Customer
-        Customer customer = customerRepository.findById(dto.getCustomerId())
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+    @Autowired
+    private MenuItemRepository menuItemRepository;
 
-//        // 2. Validate Address
-//        if (customer.getAddress() == null) {
-//            throw new RuntimeException("Customer must have an address");
-//        }
+    @Autowired(required = false)
+    private et.edu.aau.fooddeliverysystem.client.DeliveryTrackingClient deliveryTrackingClient;
 
+    // =========================
+    // CREATE ORDER
+    // =========================
+    @Transactional
+    public OrderResponseDTO createOrder(OrderRequestDTO dto, String principalEmail) {
 
-        // 3. Fetch Menu Items
-        List<MenuItem> items = menuItemRepository.findAllById(dto.getMenuItemIds());
-
-
-        // 4. Validate Items
-        if (items.isEmpty()) {
-            throw new RuntimeException("Order must contain items");
+        // 1. Get Customer (prefer DTO id, fallback to authenticated principal email)
+        Customer customer;
+        if (dto.customerId != null) {
+            customer = customerRepository.findById(dto.customerId)
+                    .orElseThrow(() -> new et.edu.aau.fooddeliverysystem.exception.ResourceNotFoundException("Customer not found"));
+        } else if (principalEmail != null) {
+            customer = customerRepository.findByEmail(principalEmail)
+                    .orElseThrow(() -> new et.edu.aau.fooddeliverysystem.exception.ResourceNotFoundException("Customer not found for authenticated user"));
+        } else {
+            throw new et.edu.aau.fooddeliverysystem.exception.BadRequestException("Customer must be specified or authenticated");
         }
 
+        // 2. Get Restaurant
+        Restaurant restaurant = restaurantRepository.findById(dto.restaurantId)
+                .orElseThrow(() -> new et.edu.aau.fooddeliverysystem.exception.ResourceNotFoundException("Restaurant not found"));
 
-        // 5. Calculate Total Price
-        double totalPrice = items.stream()
-                .mapToDouble(MenuItem::getPrice)
-                .sum();
+        // 3. Get Menu Items
+        List<MenuItem> items = menuItemRepository.findAllById(dto.menuItemIds);
 
-        // 6. Create Order
+        if (items.isEmpty()) {
+            throw new et.edu.aau.fooddeliverysystem.exception.BadRequestException("Order must contain at least one item");
+        }
+
+        // 4. Create Order
         Order order = new Order();
         order.setCustomer(customer);
+        order.setRestaurant(restaurant);
         order.setItems(items);
-        order.setTotalPrice(totalPrice);
-        order.setStatus("PENDING");
+        order.setStatus(dto.status != null ? dto.status : "PENDING");
+        order.setTotalPrice(dto.totalPrice);
 
-        // 7. Save Order
-        return orderRepository.save(order);
+        // 5. Save
+        Order savedOrder = orderRepository.save(order);
+
+        // 6. Return DTO
+        return mapToDTO(savedOrder);
     }
 
-    // ✅ TRACK ORDER (Basic version)
-    public String trackOrder(Long orderId) {
+    // =========================
+    // GET ALL ORDERS
+    // =========================
+    public List<OrderResponseDTO> getAllOrders() {
+        return orderRepository.findAll()
+                .stream()
+                .map(this::mapToDTO)
+                .toList();
+    }
 
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+    // =========================
+    // TRACK ORDER BY ID
+    // =========================
+    public OrderResponseDTO trackOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new et.edu.aau.fooddeliverysystem.exception.ResourceNotFoundException("Order not found"));
 
-        return order.getStatus();
+        OrderResponseDTO dto = mapToDTO(order);
+        // Call external delivery tracking API (best-effort)
+        try {
+            String trackingUrl = deliveryTrackingClient.getTrackingUrl(id);
+            dto.trackingUrl = trackingUrl;
+        } catch (Exception ex) {
+            // don't break tracking; just omit trackingUrl
+        }
+
+        return dto;
+    }
+
+    // =========================
+    // MAP ENTITY → DTO
+    // =========================
+    private OrderResponseDTO mapToDTO(Order order) {
+
+        OrderResponseDTO dto = new OrderResponseDTO();
+
+        dto.id = order.getId();
+        dto.status = order.getStatus();
+        dto.totalPrice = order.getTotalPrice();
+
+        dto.customerId = order.getCustomer().getId();
+        dto.restaurantId = order.getRestaurant().getId();
+
+        dto.itemIds = order.getItems()
+                .stream()
+                .map(MenuItem::getId)
+                .toList();
+
+        dto.trackingUrl = null;
+
+        return dto;
     }
 }
