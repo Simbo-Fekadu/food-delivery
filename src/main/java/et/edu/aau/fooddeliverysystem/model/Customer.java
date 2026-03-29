@@ -10,8 +10,11 @@ public class Customer {
     @GeneratedValue
     private Long id;
     private String name;
+    @jakarta.persistence.Column(unique = true, nullable = false)
     private String email;
     private String password;
+
+    // For security: store passwords encoded. DataInitializer currently sets plain text passwords for demo only.
 
     public Customer() {
     }
