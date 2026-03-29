@@ -1,29 +1,62 @@
 package et.edu.aau.fooddeliverysystem.dto;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.util.List;
 
 public class OrderRequestDTO {
+    @NotNull(message = "customerId is required")
+    public Long customerId;
 
-    private Long customerId;
-    private List<Long> menuItemIds;
+    @NotNull(message = "restaurantId is required")
+    public Long restaurantId;
 
-    // Getter for customerId
+    @NotEmpty(message = "Order must contain at least one menu item")
+    public List<Long> menuItemIds;
+
+    @PositiveOrZero(message = "totalPrice must be zero or positive")
+    public double totalPrice;
+
+    public String status;
+
     public Long getCustomerId() {
-        return customerId;
+        return this.customerId;
     }
 
-    // Setter for customerId
+    public Long getRestaurantId() {
+        return this.restaurantId;
+    }
+
+    public List<Long> getMenuItemIds() {
+        return this.menuItemIds;
+    }
+
+    public double getTotalPrice() {
+        return this.totalPrice;
+    }
+
+    public String getStatus() {
+        return this.status;
+    }
+
     public void setCustomerId(Long customerId) {
         this.customerId = customerId;
     }
 
-    // Getter for menuItemIds
-    public List<Long> getMenuItemIds() {
-        return menuItemIds;
+    public void setRestaurantId(Long restaurantId) {
+        this.restaurantId = restaurantId;
     }
 
-    // Setter for menuItemIds
     public void setMenuItemIds(List<Long> menuItemIds) {
         this.menuItemIds = menuItemIds;
+    }
+
+    public void setTotalPrice(double totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }
