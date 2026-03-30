@@ -6,7 +6,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.util.List;
 
 public class OrderRequestDTO {
-    @NotNull(message = "customerId is required")
+    // allow omitting customerId when the user is authenticated; service will use principal email
     public Long customerId;
 
     @NotNull(message = "restaurantId is required")

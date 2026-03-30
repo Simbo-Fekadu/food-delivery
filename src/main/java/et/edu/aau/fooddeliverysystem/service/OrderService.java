@@ -113,8 +113,8 @@ public class OrderService {
         dto.status = order.getStatus();
         dto.totalPrice = order.getTotalPrice();
 
-        dto.customerId = order.getCustomer().getId();
-        dto.restaurantId = order.getRestaurant().getId();
+        dto.customerId = order.getCustomer() != null ? order.getCustomer().getId() : null;
+        dto.restaurantId = order.getRestaurant() != null ? order.getRestaurant().getId() : null;
 
         dto.itemIds = order.getItems()
                 .stream()
