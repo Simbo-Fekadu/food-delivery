@@ -1,0 +1,66 @@
+###
+POST http://localhost:8080/auth/register
+Content-Type: application/json
+
+{
+  "name": "bob",
+  "email": "bob@example.com",
+  "password": "s3cret"
+}
+
+###
+GET http://localhost:8080/orders
+Authorization: Basic bob s3cret
+###
+
+POST http://localhost:8080/orders
+Authorization: Basic john@email.com 123456
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "menuItemIds": [
+    1,
+    2
+  ],
+  "totalPrice": 52.5
+}
+
+###
+
+GET http://localhost:8080/orders/1
+Authorization: Basic john@email.com 123456
+
+###
+
+
+POST http://localhost:8080/orders
+Authorization: Basic john@email.com 123456
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "menuItemIds": [
+    1,
+    2
+  ],
+  "totalPrice": 52.5
+}
+
+###
+
+POST http://localhost:8080/orders
+Authorization: Basic john@email.com 123456
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "restaurantId": 1,
+  "menuItemIds": [
+    1,
+    2
+  ],
+  "totalPrice": 52.5
+}
+
+###
