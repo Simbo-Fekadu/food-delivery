@@ -42,19 +42,20 @@ public class DataInitializer {
         // fetch the customer we just ensured exists
         Customer customer = customerRepository.findByEmail("john@email.com").orElseThrow();
 
-        // Order
-        Order order= new Order();
-        order.setCustomer(customer);
-        order.setStatus("PENDING");
-        order.setTotalPrice(100.56);
-        orderRepository.save(order);
-
-        //Restaurant
+        //Restaurant (create before orders so seeded orders reference it)
         Restaurant restaurant=new Restaurant();
         restaurant.setName("Kaldis Coffee");
         restaurant.setAddress(address);
         restaurant.setDescription("Best coffee you'd ever get");
         restaurantRepository.save(restaurant);
+
+        // Order (assign restaurant to seeded order)
+        Order order= new Order();
+        order.setCustomer(customer);
+        order.setRestaurant(restaurant);
+        order.setStatus("PENDING");
+        order.setTotalPrice(100.56);
+        orderRepository.save(order);
 
         // Menu Items
         MenuItem item1=new MenuItem();
